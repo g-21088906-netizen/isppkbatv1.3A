@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="ms" data-scheme="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ISPPK-BAT Suite v1.2 — Sub-Kriteria & Evidens (Satu Fail)</title>
+<meta name="theme-color" content="#1e6091">
+<style>
+:root{--bg:#f6f9ff;--ink:#0b1b2b;--muted:#667085;--card:#fff;--border:#e6eef8;--brand:#1e6091;--brand2:#1782c2;--good:#16a34a;--warn:#eab308;--bad:#dc2626}
+:root[data-scheme="dark"]{--ink:#e6eef8;--muted:#a9bfd6;--bg:#0b1b2b;--card:#0f2236;--border:#1e3a5a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 ui-sans-serif,-apple-system,Segoe UI,Roboto,Helvetica,Arial}
+.header{background:linear-gradient(180deg,var(--brand),var(--brand2));color:#fff;padding:14px}
+.header .row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.container{max-width:1100px;margin:auto;padding:12px}
+button,input,select,textarea{font:inherit;padding:.6rem .8rem;border-radius:10px;border:1px solid var(--border);background:var(--card);color:inherit}
+button.primary{background:var(--brand);color:#fff;border-color:var(--brand)}button.ghost{background:transparent}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.35);margin-left:6px}
+.nav{display:flex;gap:6px;flex-wrap:wrap}
+.tab{padding:.55rem .8rem;border:1px solid rgba(255,255,255,.35);border-radius:999px;background:rgba(255,255,255,.18);color:#fff;cursor:pointer}
+.tab.active{background:#fff;color:#0b1b2b;border-color:#fff}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;box-shadow:0 8px 22px rgba(10,45,90,.06);padding:14px;margin:10px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grid{display:grid;gap:12px}.cols-2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}.cols-3{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+label{display:flex;flex-direction:column;gap:.35rem}
+.hint{color:var(--muted);font-size:.9rem}
+.section{padding:.7rem;border:1px solid var(--border);border-radius:10px;margin:.55rem 0;background:var(--card)}
+.section h3{margin:.2rem 0 .4rem}
+.item{padding:.6rem;border:1px dashed var(--border);border-radius:10px;margin:.55rem 0;background:var(--card)}
+.item h4{margin:.1rem 0 .35rem}
+.subs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:.35rem;margin:.45rem 0}
+.rub{font-size:.9rem;color:var(--muted)}
+.score{display:flex;gap:8px;align-items:center;margin-top:.35rem;flex-wrap:wrap}
+.score label{display:flex;align-items:center;gap:4px;flex-direction:row}
+.tag{font-size:12px;padding:2px 6px;border-radius:999px;border:1px solid var(--border)}
+.kpi{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.kpi .box{border:1px solid var(--border);background:var(--card);border-radius:12px;padding:10px 12px}
+.kpi .big{font-weight:900;font-size:22px}
+.evi{display:grid;grid-template-columns:1fr 180px;gap:.6rem;align-items:start;margin-top:.6rem}
+.thumb{display:flex;gap:6px;flex-wrap:wrap}
+.thumb img{height:56px;width:56px;object-fit:cover;border-radius:8px;border:1px solid var(--border)}
+.tbl{width:100%;border-collapse:collapse}.tbl th,.tbl td{padding:.5rem;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+.tbl th{background:#f1f5ff;position:sticky;top:0;z-index:1}
+.status{font-weight:700}.status.sent{color:var(--brand)}.status.draft{color:#334155}
+@media print{.no-print{display:none!important}body{background:#fff}.card{box-shadow:none;border-color:#ddd}}
+.print-sheet{display:none}
+@media print{
+.print-sheet{display:block}
+.print-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:.8rem}
+.print-meta{font-size:.9rem;opacity:.9}
+.p-block{border:1px solid #ddd;border-radius:8px;padding:.8rem;margin:.6rem 0}
+}
+</style>
+</head>
+<body>
+<header class="header no-print">
+<div class="row">
+<div><strong>ISPPK-BAT Suite</strong><span class="badge">Sub-Kriteria & Evidens</span><br><small>Instrumen lengkap (boleh ubah) • Skor 1–5 • Band automatik • Evidens per item • Cetak & CSV • Simpan setempat</small></div>
+<div class="row">
+<nav class="nav" id="tabs">
+<button class="tab active" data-view="guru">Instrumen Guru</button>
+<button class="tab" data-view="murid">Instrumen Murid</button>
+<button class="tab" data-view="rekod">Rekod & Cetak</button>
+</nav>
+<button id="btnScheme" class="ghost">🌙 Gelap</button>
+</div>
+</div>
+</header>
+
+<div class="container">
+<!-- PROFIL -->
+<section class="card">
+<h2>Maklumat Umum</h2>
+<div class="grid cols-3">
+<label>Sekolah <input id="school" placeholder="Contoh: SK Contoh Jaya"></label>
+<label>Nama Penilai <input id="penilai" placeholder="Nama pemantau/guru"></label>
+<label>Tarikh <input id="date" type="date"></label>
+</div>
+<div class="grid cols-3" style="margin-top:6px">
+<label>Kelas/Subjek <input id="konteks" placeholder="Contoh: 2 Safa / BM"></label>
+<label>Nama Murid (mod Murid) <input id="namaMurid" placeholder="Opsyenal"></label>
+<label>Status <select id="status"><option>Draf</option><option>Telah Hantar</option></select></label>
+</div>
+<div class="hint">Ambang band peratus: ≤40 (Tidak memenuhi), 41–50 (Minimum), 51–60 (Sederhana), 61–80 (Baik), 81–100 (Cemerlang).</div>
+</section>
+
+<!-- GURU -->
+<section class="card view" id="view-guru">
+<div class="row" style="justify-content:space-between;align-items:center">
+<h2>Instrumen — Mod Guru</h2>
+<div class="row">
+<button id="saveGuru" class="primary">Simpan/Draf</button>
+<button id="sendGuru">Hantar</button>
+<button id="printGuru" class="ghost">Cetak</button>
+</div>
+</div>
+<div id="formGuru"></div>
+<div class="kpi">
+<div class="box"><div>Jumlah Item</div><div class="big" id="gItems">0</div></div>
+<div class="box"><div>Skor</div><div class="big" id="gScore">0/0</div></div>
+<div class="box"><div>Peratus</div><div class="big" id="gPct">0%</div></div>
+<div class="box"><div>Tahap</div><div class="big" id="gBand">—</div></div>
+</div>
+</section>
+
+<!-- MURID -->
+<section class="card view" id="view-murid" style="display:none">
+<div class="row" style="justify-content:space-between;align-items:center">
+<h2>Instrumen — Mod Murid</h2>
+<div class="row">
+<button id="saveMurid" class="primary">Simpan/Draf</button>
+<button id="sendMurid">Hantar</button>
+<button id="printMurid" class="ghost">Cetak</button>
+</div>
+</div>
+<div id="formMurid"></div>
+<div class="kpi">
+<div class="box"><div>Jumlah Item</div><div class="big" id="mItems">0</div></div>
+<div class="box"><div>Skor</div><div class="big" id="mScore">0/0</div></div>
+<div class="box"><div>Peratus</div><div class="big" id="mPct">0%</div></div>
+<div class="box"><div>Tahap</div><div class="big" id="mBand">—</div></div>
+</div>
+</section>
+
+<!-- REKOD -->
+<section class="card view" id="view-rekod" style="display:none">
+<div class="row" style="justify-content:space-between;align-items:center">
+<h2>Rekod & Cetak</h2>
+<div class="row">
+<button id="exportCSV" class="ghost">Eksport CSV Ringkas</button>
+<button id="clearAll" class="ghost">Kosongkan Semua Rekod</button>
+</div>
+</div>
+<div class="row"><input id="search" placeholder="Cari tarikh/nama/konteks/band…"></div>
+<div style="border:1px solid var(--border);border-radius:10px;background:#fff;overflow:auto;max-height:55vh;margin-top:8px">
+<table class="tbl" id="tbl"><thead>
+<tr><th>Tarikh</th><th>Mod</th><th>Sekolah</th><th>Penilai</th><th>Konteks</th><th>Nama Murid</th><th>Skor</th><th>%</th><th>Band</th><th>Status</th><th>Aksi</th></tr>
+</thead><tbody></tbody></table>
+</div>
+</section>
+
+<!-- CETAK -->
+<section class="print-sheet" id="printSheet">
+<div class="print-header">
+<h2>Laporan Penilaian KBAT</h2>
+<div class="print-meta">
+<div id="p-school">Sekolah: —</div>
+<div id="p-penilai">Penilai: —</div>
+<div id="p-date">Tarikh: —</div>
+</div>
+</div>
+<div class="p-block"><strong>Maklumat</strong>
+<div id="p-mode"></div><div id="p-konteks"></div><div id="p-murid"></div><div id="p-status"></div>
+</div>
+<div class="p-block"><strong>Ringkasan Skor</strong><div id="p-summary"></div></div>
+<div class="p-block"><strong>Butiran</strong><div id="p-details"></div></div>
+</section>
+</div>
+
+<script>
+/* ===== Tema & Util ===== */
+const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
+const today=()=>new Date().toISOString().slice(0,10);
+function setScheme(m){ document.documentElement.setAttribute('data-scheme',m); localStorage.setItem('isppk_scheme',m); $('#btnScheme').textContent=m==='dark'?'☀️ Terang':'🌙 Gelap'; }
+setScheme(localStorage.getItem('isppk_scheme')||'light');
+$('#btnScheme').onclick=()=> setScheme(document.documentElement.getAttribute('data-scheme')==='dark'?'light':'dark');
+const uid=()=>Math.random().toString(36).slice(2,9);
+const csvEsc=s=>{s=(s==null?'':String(s)); return /[",\n]/.test(s)?('"'+s.replace(/"/g,'""')+'"'):s;};
+
+/* ====== INSTRUMEN (EDIT DI SINI jika mahu ikut dokumen rasmi penuh) ======
+Struktur per item:
+{domain,kod?,item,berat?, rub:[1..5], subs:[ 'sub-kriteria a', 'sub-kriteria b', ... ] }
+*/
+const INS_GURU = [
+// PERANCANGAN
+{domain:'Perancangan', kod:'1.1', item:'Objektif PdP bercirikan KBAT, sejajar kurikulum & aras murid', rub:[
+'Tidak jelas / tiada KBAT','Umum; KBAT tidak konsisten','Ada elemen KBAT asas','Jelas & sejajar','Sangat jelas & mencabar'
+], subs:[
+'Nyata hasil pembelajaran (SP/Objektif) spesifik',
+'Merujuk kandungan DSKP/Standard',
+'Aras & masa realistik',
+'Unsur KBAT (menilai/mencipta/menaakul)',
+'Indikator kejayaan boleh diukur'
+]},
+{domain:'Perancangan', kod:'1.3', item:'Aktiviti berpusatkan murid sejajar objektif', rub:[
+'Tidak berpusatkan murid','Terhad; kurang sejajar','Sebahagian sejajar','Sejajar & bervariasi','Autentik & menuntut KBAT'
+], subs:[
+'Aktiviti inkuiri / penyelesaian masalah',
+'Peluang perbincangan / kolaborasi',
+'Pengayaan & pemulihan dinyatakan',
+'Sumber/BBM disenaraikan',
+'Arahan tugas jelas & bertahap'
+]},
+{domain:'Perancangan', kod:'1.4', item:'Pentaksiran formatif/sumatif bercirikan KBAT', rub:[
+'Tiada penilaian/tiada KBAT','Terhad/sedikit sejajar','Sebahagian sejajar','Selaras & autentik','Pelbagai evidens & rubrik jelas'
+], subs:[
+'Instrumen/rubrik disediakan',
+'Sejajar objektif & aktiviti',
+'Merangkumi justifikasi/penaakulan',
+'Maklum balas dirancang',
+'Rekod bukti pentaksiran'
+]},
+
+// PELAKSANAAN
+{domain:'Pelaksanaan', kod:'2.1', item:'Penyoalan aras tinggi dengan susulan', rub:[
+'LOTS sahaja','HOTS sekali-sekala','Seimbang LOTS/HOTS','HOTS dominan & susulan','HOTS sistematik & scaffolding'
+], subs:[
+'Soalan terbuka/mencabar',
+'Susulan: mengapa/bagaimana',
+'Berikan masa berfikir',
+'Libatkan semua murid',
+'Gunakan bukti/justifikasi'
+]},
+{domain:'Pelaksanaan', kod:'2.2', item:'Kolaborasi & kepimpinan murid', rub:[
+'Pasif/individual','Minimum','Asas','Efektif','Cemerlang; murid memimpin'
+], subs:[
+'Peranan kumpulan jelas',
+'Interaksi dua hala/peer feedback',
+'Saling bergantung positif',
+'Akauntabiliti individu',
+'Perkongsian hasil/tangkapan pembelajaran'
+]},
+{domain:'Pelaksanaan', kod:'2.3', item:'BBM/TMK menyokong KBAT', rub:[
+'Tiada/kurang relevan','Terhad','Sederhana','Baik','Cemerlang & autentik'
+], subs:[
+'BBM relevan & tepat masa',
+'TMK memudah cara meneroka',
+'Bahan rangsang analisis',
+'Bukti penggunaan murid',
+'Akses saksama'
+]},
+{domain:'Pelaksanaan', kod:'2.4', item:'Alat berfikir (peta i-Think dsb.)', rub:[
+'Tidak digunakan','Asas (1–2)','Beberapa alat','Pelbagai & sesuai','Menyeluruh & reflektif'
+], subs:[
+'Pilih alat tepat dengan tugas',
+'Dibimbing langkah demi langkah',
+'Hasil dipersembah/diterangkan',
+'Diguna untuk menilai idea',
+'Refleksi guna alat berfikir'
+]},
+
+// REFLEKSI
+{domain:'Refleksi', kod:'3.1', item:'Refleksi berdasarkan bukti & penambahbaikan', rub:[
+'Tiada refleksi','Umum','Kenal isu asas','Pelan baik pulih','Pelan berdasarkan data/bukti'
+], subs:[
+'Rujuk bukti pentaksiran',
+'Kenal pasti jurang pembelajaran',
+'Tindakan susulan jelas',
+'Pelibatan ibu bapa/PIBG/PPD (jika relevan)',
+'Penjadualan semula/PDPC seterusnya'
+]}
+];
+
+const INS_MURID = [
+{domain:'Kritis', kod:'A1', item:'Menilai bukti/hujah secara logik', rub:['Tidak menilai','Sedikit','Asas','Baik & berjustifikasi','Mendalam & konsisten'], subs:[
+'Bezakan fakta vs pendapat','Guna alasan yang munasabah','Rujuk sumber/bukti','Kenal kelemahan hujah','Cadang penambahbaikan'
+]},
+{domain:'Kreatif', kod:'A2', item:'Menjana idea/solusi pelbagai', rub:['Tiada idea','Terhad','Beberapa idea','Pelbagai & sesuai','Asli/unik & sesuai'], subs:[
+'Idea pelbagai','Kombinasi idea','Fleksibiliti guna bahan','Ubah suai ikut konteks','Pertimbang implikasi'
+]},
+{domain:'Penyelesaian Masalah', kod:'A3', item:'Kenal punca & strategi', rub:['Tidak jelas','Sebahagian','Asas','Jelas & sesuai','Menyeluruh & berkesan'], subs:[
+'Hurai masalah dengan tepat','Kenal punca akar','Jana beberapa strategi','Uji/semak strategi','Nilaikan keberkesanan'
+]},
+{domain:'Komunikasi', kod:'A4', item:'Mengemuka/pertahan idea', rub:['Sukar','Terhad','Jelas asas','Jelas & tersusun','Sangat jelas, bukti kukuh'], subs:[
+'Struktur penyampaian','Guna istilah tepat','Sokong dengan bukti','Respon soalan balas','Media/persembahan sesuai'
+]},
+{domain:'Metakognitif', kod:'A5', item:'Refleksi proses berfikir', rub:['Tiada','Sedikit','Asas','Bermakna','Mendalam & tambah baik'], subs:[
+'Rancang pendekatan','Pantau kemajuan','Ubah strategi bila perlu','Refleksi hasil','Tetapkan matlamat seterusnya'
+]}
+];
+
+/* ===== Simpanan ===== */
+const KEY='isppk_bat_suite_v12_subs_evi';
+let records=[]; try{records=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){records=[]}
+function saveRecs(){ localStorage.setItem(KEY, JSON.stringify(records)); }
+
+/* ===== Tabs ===== */
+$('#date').value=today();
+$('#tabs').addEventListener('click',e=>{
+const b=e.target.closest('.tab'); if(!b) return;
+$$('#tabs .tab').forEach(x=>x.classList.remove('active')); b.classList.add('active');
+const v=b.dataset.view; $$('.view').forEach(x=>x.style.display='none'); $('#view-'+v).style.display='';
+});
+
+/* ===== Render instrumen ===== */
+function buildForm(containerSelector, data, prefix){
+const wrap=$(containerSelector); wrap.innerHTML='';
+const domains=[...new Set(data.map(x=>x.domain))];
+domains.forEach(dom=>{
+const sec=document.createElement('section'); sec.className='section';
+sec.innerHTML=`<h3>${dom}</h3>`;
+data.filter(x=>x.domain===dom).forEach((it,i)=>{
+const idBase=`${prefix}_${dom}_${i}`.replace(/\W+/g,'_');
+const rubs=it.rub||[], subs=it.subs||[];
+const div=document.createElement('div'); div.className='item';
+div.innerHTML=`
+<h4>${it.kod?`<span class="tag">${it.kod}</span> `:''}${it.item}</h4>
+<div class="rub">${rubs.length?'(Hover skor untuk lihat rubrik ringkas)':''}</div>
+${subs.length?(`<div class="subs">`+subs.map((s,j)=>`<label><input type="checkbox" name="${idBase}_sub" value="${j}"> ${s}</label>`).join('')+`</div>`):''}
+<div class="score" data-weight="${it.berat||1}">
+${[1,2,3,4,5].map(v=>`<label title="${(rubs[v-1]||'').replace(/"/g,'&quot;')}"><input type="radio" name="${idBase}_score" value="${v}"> ${v}</label>`).join('')}
+<label><input type="radio" name="${idBase}_score" value="0" checked> N/A</label>
+</div>
+<div class="evi">
+<label>Nota Evidens
+<textarea name="${idBase}_note" rows="2" placeholder="Contoh: foto hasil kerja / transkrip soalan / rubrik…"></textarea>
+</label>
+<div>
+<label>Lampir Foto<input type="file" accept="image/*" data-evi="${idBase}" multiple></label>
+<div class="thumb" id="${idBase}_thumb"></div>
+</div>
+</div>`;
+// listener gambar
+div.querySelector('input[type=file]')?.addEventListener('change', onPickImages);
+sec.appendChild(div);
+});
+wrap.appendChild(sec);
+});
+wrap.querySelectorAll('input[type=radio]').forEach(r=>r.addEventListener('change',()=>calcTotals(prefix,data)));
+wrap.querySelectorAll('input[type=checkbox]').forEach(cb=>cb.addEventListener('change',()=>calcTotals(prefix,data)));
+calcTotals(prefix,data);
+}
+
+async function onPickImages(e){
+const files=[...e.target.files]; const id=e.target.dataset.evi; const cont=$(`#${id}_thumb`);
+if(!cont) return; for(const f of files){
+try{
+const b=await f.arrayBuffer(); const base64=await toDataURL(new Blob([b],{type:f.type}));
+const img=document.createElement('img'); img.src=base64; cont.appendChild(img);
+}catch(err){ alert('Gagal baca imej: '+err.message); }
+}
+e.target.value=''; // reset
+}
+function toDataURL(blob){ return new Promise(res=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.readAsDataURL(blob); }); }
+
+function calcTotals(prefix,data){
+const wrap = prefix==='g' ? $('#formGuru') : $('#formMurid');
+let items=0, score=0, wsum=0;
+wrap.querySelectorAll('.score').forEach(sc=>{
+const v=Number(sc.querySelector('input[type=radio]:checked')?.value||0);
+const w=Number(sc.dataset.weight||1);
+items++; score+=v*w; wsum+=w;
+});
+const max=wsum*5, pct=max?Math.round((score/max)*100):0;
+const band= rateBand(pct);
+if(prefix==='g'){ $('#gItems').textContent=items; $('#gScore').textContent=`${score}/${max}`; $('#gPct').textContent=pct+'%'; $('#gBand').textContent=band; }
+else { $('#mItems').textContent=items; $('#mScore').textContent=`${score}/${max}`; $('#mPct').textContent=pct+'%'; $('#mBand').textContent=band; }
+}
+function rateBand(p){ if(p<=40) return 'Tidak Memenuhi'; if(p<=50) return 'Minimum'; if(p<=60) return 'Sederhana'; if(p<=80) return 'Baik'; return 'Cemerlang'; }
+
+/* ===== Baca header, hasil + evidens ===== */
+function readHeader(mode){
+return { id:uid(), mode, tarikh:$('#date').value||today(), sekolah:$('#school').value||'', penilai:$('#penilai').value||'',
+konteks:$('#konteks').value||'', murid:$('#namaMurid').value||'', status:$('#status').value||'Draf' };
+}
+function collectPerItem(container, domain, iBase){
+const score = Number(container.querySelector(`input[name="${iBase}_score"]:checked`)?.value||0);
+const note = container.querySelector(`textarea[name="${iBase}_note"]`)?.value||'';
+const subs = [...container.querySelectorAll(`input[name="${iBase}_sub"]:checked`)].map(x=>x.parentElement.textContent.trim());
+const imgs = [...(container.querySelectorAll(`#${iBase}_thumb img`)||[])].map(img=>img.src);
+return {domain, score, note, subs, imgs};
+}
+function calcResult(prefix,data){
+const wrap = prefix==='g' ? $('#formGuru') : $('#formMurid');
+const domAgg={}, rows=[];
+// loop ikut struktur yang dirender
+let secIdx=0;
+wrap.querySelectorAll('.section').forEach(sec=>{
+const domain = sec.querySelector('h3')?.textContent||'-';
+sec.querySelectorAll('.item').forEach((it,idx)=>{
+const idBase = it.querySelector('.score input')?.name?.replace(/_score$/,'') || `x_${secIdx}_${idx}`;
+const w = Number(it.querySelector('.score')?.dataset.weight||1);
+const d = collectPerItem(it, domain, idBase);
+rows.push({domain,item:it.querySelector('h4')?.textContent||'-',weight:w,skor:d.score,subs:d.subs,note:d.note,imgs:d.imgs});
+domAgg[domain]=domAgg[domain]||{sum:0,w:0}; domAgg[domain].sum+=d.score*w; domAgg[domain].w+=w;
+});
+secIdx++;
+});
+const max=Object.values(domAgg).reduce((s,d)=>s+d.w*5,0);
+const total=Object.values(domAgg).reduce((s,d)=>s+d.sum,0);
+const pct=max?Math.round((total/max)*100):0;
+return {scores:rows, domAgg, total, max, pct, band:rateBand(pct)};
+}
+
+/* ===== Simpan/Hantar/Cetak ===== */
+function saveRecord(mode,prefix,data,asSent=false){
+const hdr=readHeader(mode); const res=calcResult(prefix,data);
+const rec={...hdr,...res,status:asSent?'Telah Hantar':hdr.status,saved_at:new Date().toISOString()};
+records.push(rec); saveRecs(); renderTable(); alert(asSent?'Rekod dihantar.':'Rekod disimpan.');
+}
+$('#saveGuru').onclick=()=>saveRecord('Guru','g',INS_GURU,false);
+$('#sendGuru').onclick=()=>saveRecord('Guru','g',INS_GURU,true);
+$('#printGuru').onclick=()=>{ const r={...readHeader('Guru'),...calcResult('g',INS_GURU)}; fillPrint(r); window.print(); };
+
+$('#saveMurid').onclick=()=>saveRecord('Murid','m',INS_MURID,false);
+$('#sendMurid').onclick=()=>saveRecord('Murid','m',INS_MURID,true);
+$('#printMurid').onclick=()=>{ const r={...readHeader('Murid'),...calcResult('m',INS_MURID)}; fillPrint(r); window.print(); };
+
+/* ===== Rekod, CSV & cetak ===== */
+function renderTable(){
+const q=($('#search')?.value||'').toLowerCase(); const tb=$('#tbl tbody'); if(!tb) return;
+tb.innerHTML='';
+records.slice().reverse().forEach((r,idx)=>{
+const hay=[r.tarikh,r.mode,r.sekolah,r.penilai,r.konteks,r.murid,r.band].join(' ').toLowerCase();
+if(q && !hay.includes(q)) return;
+const tr=document.createElement('tr');
+tr.innerHTML=`<td>${r.tarikh}</td><td>${r.mode}</td><td>${r.sekolah}</td><td>${r.penilai}</td><td>${r.konteks}</td><td>${r.murid||'-'}</td><td>${r.total}/${r.max}</td><td>${r.pct}%</td><td>${r.band}</td><td>${r.status}</td><td><button class="ghost pbtn">Cetak</button> <button class="ghost view">Butiran</button> <button class="del">Padam</button></td>`;
+tr.querySelector('.del').onclick=()=>{ if(confirm('Padam rekod ini?')){ records.splice(records.indexOf(r),1); saveRecs(); renderTable(); } };
+tr.querySelector('.pbtn').onclick=()=>{ fillPrint(r); window.print(); };
+tr.querySelector('.view').onclick=()=> viewDetail(r, idx);
+tb.appendChild(tr);
+});
+}
+renderTable();
+$('#search').addEventListener('input', renderTable);
+$('#exportCSV').onclick=()=>{
+if(!records.length) return alert('Tiada rekod.');
+const head=['id','mode','tarikh','sekolah','penilai','konteks','murid','status','total','max','pct','band','saved_at'];
+const lines=[head.join(',')]; records.forEach(r=> lines.push(head.map(k=>csvEsc(r[k]??'')).join(',')));
+const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/csv;charset=utf-8'})); a.download='isppkbat_rekod.csv'; a.click();
+};
+$('#clearAll').onclick=()=>{ if(confirm('Padam semua rekod?')){ records=[]; saveRecs(); renderTable(); } };
+
+/* ===== Popup ringkas “Butiran” (tanpa modal lib) ===== */
+function viewDetail(r, idx){
+const w=window.open('', '_blank', 'width=900,height=700');
+const rows=(r.scores||[]).map(x=>{
+const imgs=(x.imgs||[]).map(src=>`<img src="${src}" style="height:56px;width:56px;object-fit:cover;border-radius:8px;margin:2px;border:1px solid #ddd">`).join('');
+const subs=(x.subs||[]).map(s=>`<li>${s}</li>`).join('');
+return `<tr><td>${x.domain}</td><td>${x.item}</td><td>${x.weight}</td><td>${x.skor}</td><td><ul>${subs||'<li>—</li>'}</ul><div>${x.note||''}</div><div>${imgs}</div></td></tr>`;
+}).join('');
+w.document.write(`<!doctype html><title>Butiran Rekod</title><body style="font:14px system-ui;padding:12px">
+<h2>Butiran Rekod #${idx+1}</h2>
+<div>Tarikh: ${r.tarikh} • Mod: ${r.mode} • Band: ${r.band} • Skor: ${r.total}/${r.max} (${r.pct}%)</div>
+<hr>
+<table border="1" cellspacing="0" cellpadding="6">
+<thead><tr><th>Domain</th><th>Pernyataan</th><th>Berat</th><th>Skor</th><th>Evidens</th></tr></thead>
+<tbody>${rows}</tbody>
+</table>
+</body>`);
+}
+
+/* ===== Cetak ===== */
+function fillPrint(r){
+$('#p-school').textContent='Sekolah: '+(r.sekolah||'—');
+$('#p-penilai').textContent='Penilai: '+(r.penilai||'—');
+$('#p-date').textContent='Tarikh: '+(r.tarikh||today());
+$('#p-mode').textContent='Mod: '+(r.mode||'-');
+$('#p-konteks').textContent='Konteks: '+(r.konteks||'-');
+$('#p-murid').textContent='Nama Murid: '+(r.murid||'-');
+$('#p-status').textContent='Status: '+(r.status||'Draf');
+const sum=Object.entries(r.domAgg||{}).map(([d,v])=>`${d}: ${v.sum}/${v.w*5}`).join(' • ');
+$('#p-summary').textContent=`Jumlah: ${r.total}/${r.max} | ${r.pct}% | Tahap: ${r.band}`+(sum?` | Domain → ${sum}`:'');
+let html='<table class="tbl"><thead><tr><th>Domain</th><th>Pernyataan</th><th>Berat</th><th>Skor</th><th>Sub-Kriteria</th><th>Evidens</th></tr></thead><tbody>';
+(r.scores||[]).forEach(x=>{
+const subs=(x.subs||[]).map(s=>`<li>${s}</li>`).join('');
+const imgs=(x.imgs||[]).map(src=>`<img src="${src}" style="height:40px;width:40px;object-fit:cover;border-radius:6px;margin:1px;border:1px solid #ddd">`).join('');
+html+=`<tr><td>${x.domain}</td><td>${x.item}</td><td>${x.weight}</td><td>${x.skor}</td><td><ul>${subs||'<li>—</li>'}</ul></td><td>${(x.note||'')}${imgs?'<div>'+imgs+'</div>':''}</td></tr>`;
+});
+html+='</tbody></table>'; $('#p-details').innerHTML=html;
+}
+
+/* ===== Mula ===== */
+buildForm('#formGuru', INS_GURU, 'g');
+buildForm('#formMurid', INS_MURID, 'm');
+</script>
+</body>
+</html>
